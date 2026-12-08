@@ -420,6 +420,23 @@ const asset = {
   model: params.get("model") || "",
   vin: params.get("vin") || ""
 };
+
+// ===== Renamed folders: old QR stickers still save to the right folder =====
+// folder-aliases.json maps an old folder name (lower case) to its new folder name + Asset ID.
+(function () {
+  try {
+    const x = new XMLHttpRequest();
+    x.open("GET", "./folder-aliases.json?v=" + Date.now(), false);
+    x.send(null);
+    if (x.status === 200) {
+      const hit = JSON.parse(x.responseText)[(asset.folderName || "").toLowerCase()];
+      if (hit) {
+        asset.folderName = hit.folderName;
+        if (hit.assetId) asset.assetId = hit.assetId;
+      }
+    }
+  } catch (e) { /* no alias file: keep the QR values */ }
+})();
 const categoryKey = (params.get("category") || "").toLowerCase().trim();
 const categoryEntry = CATEGORIES[categoryKey];
 
