@@ -61,6 +61,12 @@
   .rating-btns button[data-v="ATTN"].active { background: var(--attn-bg); border-color: var(--attn); color: var(--attn); }
   .rating-btns button[data-v="FAIL"].active { background: var(--fail-bg); border-color: var(--fail); color: var(--fail); }
 
+  .rating-btns button[data-v="YES"].active { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .rating-btns button[data-v="NO"].active { background: var(--fail-bg); border-color: var(--fail); color: var(--fail); }
+  .lang-bar { margin-top: 10px; display: inline-flex; border: 1px solid #C9BFA0; border-radius: 8px; overflow: hidden; }
+  .lang-bar button { padding: 7px 16px; font-size: 14px; font-weight: 700; border: none; background: transparent; color: #F0DFB4; cursor: pointer; }
+  .lang-bar button.active { background: var(--rust); color: var(--steel); }
+
   .photo-count { font-size: 13px; font-weight: 700; margin-bottom: 10px; padding: 8px 10px; border-radius: 7px; }
   .photo-count.need { background: var(--fail-bg); color: var(--fail); }
   .photo-count.ok { background: var(--ok-bg); color: var(--ok); }
@@ -116,21 +122,22 @@
 <body>
 
 <header>
-  <h1>CMG Pipelines — Vehicle Daily Inspection</h1>
+  <h1 data-i18n="title">CMG Pipelines — Vehicle Daily Inspection</h1>
   <div class="asset" id="assetHeading">Loading asset…</div>
   <div class="sub" id="assetSub"></div>
+  <div class="lang-bar"><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div>
 </header>
 
 <div id="folderLinkBar" style="display:none; text-align:center; padding:10px 16px 0; background:#fff; border-bottom:1px solid var(--line);">
   <a id="folderLinkBtn" href="#" target="_blank" rel="noopener"
      style="display:inline-block; margin-bottom:10px; padding:10px 18px; font-size:14px; font-weight:700; border-radius:8px; background:var(--steel); color:#fff; text-decoration:none;">
-    📁 View Asset Folder
+    <span data-i18n="folder">📁 View Asset Folder</span>
   </a>
 </div>
 <div style="text-align:center; padding:0 16px 10px; background:#fff; border-bottom:1px solid var(--line);">
   <a id="fleetSvcBtn" href="#" target="_blank" rel="noopener"
      style="display:inline-block; padding:10px 18px; font-size:14px; font-weight:700; border-radius:8px; background:var(--rust); color:#fff; text-decoration:none;">
-    📋 Fleet/Service Inspection
+    <span data-i18n="fleetSvc">📋 Fleet/Service Inspection</span>
   </a>
 </div>
 
@@ -138,49 +145,49 @@
   <form id="inspectionForm">
 
     <section>
-      <h2>Inspection Details</h2>
-      <label for="date">Date</label>
+      <h2 data-i18n="secDetails">Inspection Details</h2>
+      <label for="date" data-i18n="date">Date</label>
       <input type="date" id="date" required>
-      <label for="projectYard_sel">Project / Yard</label>
+      <label for="projectYard_sel" data-i18n="projectYard">Project / Yard</label>
       <select id="projectYard_sel" style="width:100%;padding:12px;font-size:16px;border:1px solid #bbb;border-radius:8px;background:#fff;margin-bottom:6px;"></select>
-      <input style="display:none" type="text" id="projectYard" placeholder="Type project / yard">
-      <label for="hoursMileage">Hours / Mileage</label>
-      <input type="text" id="hoursMileage" inputmode="numeric" placeholder="e.g. 48,210">
-      <label for="inspector">Inspector / Operator Name</label>
-      <input type="text" id="inspector" required placeholder="First and last name">
-      <label for="workOrder">Work Order # (optional)</label>
+      <input style="display:none" type="text" id="projectYard" data-i18n-ph="projectYardPh" placeholder="Type project / yard">
+      <label for="hoursMileage" data-i18n="hours">Hours / Mileage</label>
+      <input type="text" id="hoursMileage" inputmode="numeric" data-i18n-ph="hoursPh" placeholder="e.g. 48,210">
+      <label for="inspector" data-i18n="inspector">Inspector / Operator Name</label>
+      <input type="text" id="inspector" required data-i18n-ph="inspectorPh" placeholder="First and last name">
+      <label for="workOrder" data-i18n="workOrder">Work Order # (optional)</label>
       <input type="text" id="workOrder">
     </section>
 
     <section>
-      <h2>Daily Checklist</h2>
+      <h2 data-i18n-html="secChecklistFull">Daily Checklist</h2>
       <div id="ratingList"></div>
     </section>
 
     <section>
-      <h2>Photos <span style="color:var(--rust-dark)">(required, 4–10)</span></h2>
+      <h2 data-i18n-html="secPhotos">Photos <span style="color:var(--rust-dark)">(required, 4–10)</span></h2>
       <div id="photoCount" class="photo-count need">0 of 4 minimum photos added</div>
-      <button type="button" class="photo-btn" id="addPhotoBtn">📷 Add Photo</button>
+      <button type="button" class="photo-btn" id="addPhotoBtn" data-i18n="addPhoto">📷 Add Photo</button>
       <input type="file" id="photoInput" accept="image/*" capture="environment" multiple>
       <div class="thumbs" id="thumbs"></div>
     </section>
 
     <section>
-      <h2>Notes / Defects</h2>
-      <textarea id="notes" placeholder="Describe any defects, damage, or concerns…"></textarea>
+      <h2 data-i18n="secNotes">Notes / Defects</h2>
+      <textarea id="notes" data-i18n-ph="notesPh" placeholder="Describe any defects, damage, or concerns…"></textarea>
     </section>
 
     <section>
-      <h2>Overall Equipment Status</h2>
+      <h2 data-i18n="secStatus">Overall Equipment Status</h2>
       <div class="status-btns" id="statusBtns">
-        <button type="button" data-v="OK">OK</button>
-        <button type="button" data-v="ATTN">Attention</button>
-        <button type="button" data-v="FAIL">Fail</button>
+        <button type="button" data-v="OK" data-i18n="OK">OK</button>
+        <button type="button" data-v="ATTN" data-i18n="ATTN">Attention</button>
+        <button type="button" data-v="FAIL" data-i18n="FAIL">Fail</button>
       </div>
     </section>
 
     <div class="submit-bar">
-      <button type="submit" id="submitBtn">Submit Inspection</button>
+      <button type="submit" id="submitBtn" data-i18n="submit">Submit Inspection</button>
       <div id="formMsg"></div>
     </div>
   </form>
@@ -189,7 +196,7 @@
 <div class="overlay" id="overlay">
   <div class="spinner"></div>
   <div class="checkmark">✓</div>
-  <div id="overlayText" style="font-size:15px;font-weight:600;">Uploading inspection…</div>
+  <div id="overlayText" style="font-size:15px;font-weight:600;" data-i18n="uploading">Uploading inspection…</div>
 </div>
 
 <script>
@@ -202,18 +209,22 @@ const MAX_PHOTOS = 10;
 const MAX_PHOTO_DIMENSION = 1600; // px, longest side, before compressing
 const JPEG_QUALITY = 0.72;
 
-const RATING_ITEMS = [
-  "Engine oil, coolant, brake/washer fluid and visible leaks",
-  "Belts, hoses, battery and air filter",
-  "Tires, tread, inflation, wheels and lug nuts",
-  "Service brake and parking brake",
-  "Steering and suspension condition",
-  "Headlights, brake lights, turn signals and hazards",
-  "Windshield, wipers, mirrors and horn",
-  "Seat belts and cab condition",
-  "Warning lights / gauges normal",
-  "Registration, insurance and license plate present/current"
+const CHECK_ITEMS = [
+  { en: "Engine oil, coolant, brake/washer fluid and visible leaks", es: "Aceite de motor, anticongelante, líquido de frenos/limpiaparabrisas y fugas visibles" },
+  { en: "Belts, hoses, battery and air filter", es: "Bandas, mangueras, batería y filtro de aire" },
+  { en: "Tires, tread, inflation, wheels and lug nuts", es: "Llantas, dibujo, presión de aire, rines y birlos" },
+  { en: "Service brake and parking brake", es: "Freno de servicio y freno de estacionamiento" },
+  { en: "Steering and suspension condition", es: "Estado de la dirección y la suspensión" },
+  { en: "Headlights, brake lights, turn signals and hazards", es: "Faros, luces de freno, direccionales e intermitentes" },
+  { en: "Windshield, wipers, mirrors and horn", es: "Parabrisas, limpiaparabrisas, espejos y claxon" },
+  { en: "Seat belts and cab condition", es: "Cinturones de seguridad y estado de la cabina" },
+  { en: "Warning lights / gauges normal", es: "Luces de advertencia / indicadores normales" },
+  { en: "Registration, insurance and license plate present/current", es: "Registro, seguro y placa presentes y vigentes" },
+  { en: "Did you take the trash out of the truck?", es: "¿Sacó la basura del camión?", type: "yesno" },
+  { en: "Did you hose off the equipment?", es: "¿Lavó el equipo con manguera?", type: "yesno" }
 ];
+// The report always gets the English wording, whatever language the crew picked.
+const RATING_ITEMS = CHECK_ITEMS.map(i => i.en);
 
 // ===== Asset info from URL (set by the QR code link) =====
 const params = new URLSearchParams(window.location.search);
@@ -224,6 +235,124 @@ const asset = {
   model: params.get("model") || "",
   vin: params.get("vin") || ""
 };
+
+// ===== Language (English / Español) — added 2026-12-15 =====
+// Only the screen text changes. The saved report stays in English.
+const I18N = { en: {
+ "loading": "Loading asset…",
+ "folder": "📁 View Asset Folder",
+ "fleetSvc": "📋 Fleet/Service Inspection",
+ "secDetails": "Inspection Details",
+ "date": "Date",
+ "projectYard": "Project / Yard",
+ "projectYardPh": "Type project / yard",
+ "inspector": "Inspector / Operator Name",
+ "inspectorPh": "First and last name",
+ "workOrder": "Work Order # (optional)",
+ "secChecklist": "Daily Checklist",
+ "secPhotos": "Photos <span style=\"color:var(--rust-dark)\">(required, 4–10)</span>",
+ "addPhoto": "📷 Add Photo",
+ "secNotes": "Notes / Defects",
+ "notesPh": "Describe any defects, damage, or concerns…",
+ "secStatus": "Overall Equipment Status",
+ "submit": "Submit Inspection",
+ "OK": "OK",
+ "ATTN": "Attention",
+ "FAIL": "Fail",
+ "N/A": "N/A",
+ "YES": "Yes",
+ "NO": "No",
+ "selectProject": "— Select project / yard —",
+ "otherProject": "Other (type it in)",
+ "maxPhotos": "Maximum {n} photos.",
+ "photosNeed": "{n} of {min} minimum photos added",
+ "photosOk": "{n} photo(s) added ✓",
+ "errPhotos": "Please add at least {min} photos ({n} added).",
+ "errStatus": "Please select an overall equipment status.",
+ "errInspector": "Please enter the inspector/operator name.",
+ "errNotConnected": "Form isn't connected to Power Automate yet (POWER_AUTOMATE_URL not set).",
+ "uploading": "Uploading inspection…",
+ "submitted": "Inspection submitted. Thank you!",
+ "failed": "Submission failed — check your connection and try again.",
+ "title": "CMG Pipelines — Vehicle Daily Inspection",
+ "hours": "Hours / Mileage",
+ "hoursPh": "e.g. 48,210",
+ "secChecklistFull": "Daily Checklist",
+ "errChecklist": "Please answer every checklist item.",
+ "vinLabel": "VIN"
+}, es: {
+ "loading": "Cargando equipo…",
+ "folder": "📁 Ver carpeta del equipo",
+ "fleetSvc": "📋 Inspección de flota/servicio",
+ "secDetails": "Datos de la inspección",
+ "date": "Fecha",
+ "projectYard": "Proyecto / Patio",
+ "projectYardPh": "Escriba el proyecto / patio",
+ "inspector": "Nombre del inspector / operador",
+ "inspectorPh": "Nombre y apellido",
+ "workOrder": "Orden de trabajo # (opcional)",
+ "secChecklist": "Lista de revisión diaria",
+ "secPhotos": "Fotos <span style=\"color:var(--rust-dark)\">(obligatorias, 4–10)</span>",
+ "addPhoto": "📷 Agregar foto",
+ "secNotes": "Notas / Defectos",
+ "notesPh": "Describa cualquier defecto, daño o problema…",
+ "secStatus": "Estado general del equipo",
+ "submit": "Enviar inspección",
+ "OK": "Bien",
+ "ATTN": "Atención",
+ "FAIL": "Falla",
+ "N/A": "N/A",
+ "YES": "Sí",
+ "NO": "No",
+ "selectProject": "— Seleccione proyecto / patio —",
+ "otherProject": "Otro (escríbalo)",
+ "maxPhotos": "Máximo {n} fotos.",
+ "photosNeed": "{n} de {min} fotos mínimas agregadas",
+ "photosOk": "{n} foto(s) agregada(s) ✓",
+ "errPhotos": "Agregue al menos {min} fotos ({n} agregadas).",
+ "errStatus": "Seleccione el estado general del equipo.",
+ "errInspector": "Escriba el nombre del inspector/operador.",
+ "errNotConnected": "El formulario aún no está conectado a Power Automate.",
+ "uploading": "Enviando inspección…",
+ "submitted": "Inspección enviada. ¡Gracias!",
+ "failed": "No se pudo enviar. Revise su conexión e intente de nuevo.",
+ "title": "CMG Pipelines — Inspección diaria del vehículo",
+ "hours": "Horas / Millaje",
+ "hoursPh": "ej. 48,210",
+ "secChecklistFull": "Lista de revisión diaria",
+ "errChecklist": "Conteste cada punto de la lista.",
+ "vinLabel": "VIN"
+} };
+let LANG = "en";
+try { LANG = new URLSearchParams(window.location.search).get("lang") || localStorage.getItem("cmgFormLang") || "en"; } catch (e) {}
+if (!I18N[LANG]) LANG = "en";
+function t(key, vars) {
+  let str = (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key;
+  if (vars) Object.keys(vars).forEach(k => { str = str.split("{" + k + "}").join(vars[k]); });
+  return str;
+}
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll(".lang-bar button").forEach(b => b.classList.toggle("active", b.dataset.lang === LANG));
+  document.querySelectorAll(".rating-item .q[data-idx]").forEach(el => {
+    const i = Number(el.dataset.idx);
+    el.textContent = `${i + 1}. ${CHECK_ITEMS[i][LANG] || CHECK_ITEMS[i].en}`;
+  });
+  if (typeof updatePhotoCount === "function" && typeof photos !== "undefined") updatePhotoCount();
+  if (typeof buildProjectSelects === "function" && typeof PROJECT_LIST !== "undefined") buildProjectSelects();
+  setAssetSub();
+}
+function setAssetSub() {
+  document.getElementById("assetSub").textContent = asset.vin ? `${t("vinLabel")}: ${asset.vin}` : "";
+}
+document.querySelectorAll(".lang-bar button").forEach(b => b.addEventListener("click", () => {
+  LANG = b.dataset.lang;
+  try { localStorage.setItem("cmgFormLang", LANG); } catch (e) {}
+  applyLang();
+}));
 
 // ===== Renamed folders: old QR stickers still save to the right folder =====
 // folder-aliases.json maps an old folder name (lower case) to its new folder name + Asset ID.
@@ -242,7 +371,7 @@ const asset = {
   } catch (e) { /* no alias file: keep the QR values */ }
 })();
 document.getElementById("assetHeading").textContent = `${asset.assetId} — ${asset.make} ${asset.model}`.trim();
-document.getElementById("assetSub").textContent = asset.vin ? `VIN: ${asset.vin}` : "";
+setAssetSub();
 document.getElementById("date").valueAsDate = new Date();
 
 // ===== Folder-link button (best-effort; form works fine if this fails) =====
@@ -273,15 +402,15 @@ fetch('./folder-links.json')
 // ===== Build rating checklist =====
 const ratingList = document.getElementById("ratingList");
 const ratingState = new Array(RATING_ITEMS.length).fill(null);
+const RATING_VALUES = ["OK", "ATTN", "FAIL"];
+const YESNO_VALUES = ["YES", "NO"];
 RATING_ITEMS.forEach((text, i) => {
   const div = document.createElement("div");
   div.className = "rating-item";
   div.innerHTML = `
-    <div class="q">${i + 1}. ${text}</div>
-    <div class="rating-btns">
-      <button type="button" data-v="OK">OK</button>
-      <button type="button" data-v="ATTN">Attention</button>
-      <button type="button" data-v="FAIL">Fail</button>
+    <div class="q" data-idx="${i}"></div>
+    <div class="rating-btns"${CHECK_ITEMS[i].type === "yesno" ? ' style="grid-template-columns:repeat(' + YESNO_VALUES.length + ',1fr)"' : ""}>
+      ${(CHECK_ITEMS[i].type === "yesno" ? YESNO_VALUES : RATING_VALUES).map(v => `<button type="button" data-v="${v}" data-i18n="${v}">${v}</button>`).join("")}
     </div>`;
   div.querySelectorAll("button").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -316,7 +445,7 @@ photoInput.addEventListener("change", async (e) => {
   const files = Array.from(e.target.files || []);
   for (const file of files) {
     if (photos.length >= MAX_PHOTOS) {
-      alert(`Maximum ${MAX_PHOTOS} photos.`);
+      alert(t("maxPhotos", { n: MAX_PHOTOS }));
       break;
     }
     try {
@@ -375,8 +504,8 @@ function addThumb(photo) {
 function updatePhotoCount() {
   const n = photos.length;
   photoCountEl.textContent = n < MIN_PHOTOS
-    ? `${n} of ${MIN_PHOTOS} minimum photos added`
-    : `${n} photo${n === 1 ? "" : "s"} added ✓`;
+    ? t("photosNeed", { n: n, min: MIN_PHOTOS })
+    : t("photosOk", { n: n });
   photoCountEl.className = "photo-count " + (n < MIN_PHOTOS ? "need" : "ok");
 }
 
@@ -393,9 +522,9 @@ function buildProjectSelects() {
     const keep = inp.value;
     sel.innerHTML = "";
     const add = (parent, value, label) => { const o = document.createElement("option"); o.value = value; o.textContent = label || value; parent.appendChild(o); };
-    add(sel, "", "— Select project / yard —");
+    add(sel, "", t("selectProject"));
     uniqCI(PROJECT_LIST.list).forEach(v => add(sel, v));
-    add(sel, "__other__", "Other (type it in)");
+    add(sel, "__other__", t("otherProject"));
     inp.value = keep;
   });
   syncProjectUI();
@@ -441,19 +570,19 @@ form.addEventListener("submit", async (e) => {
   formMsg.textContent = ""; formMsg.className = "";
 
   if (ratingState.some(v => v === null)) {
-    formMsg.textContent = "Please answer every checklist item."; formMsg.className = "err"; return;
+    formMsg.textContent = t("errChecklist"); formMsg.className = "err"; return;
   }
   if (photos.length < MIN_PHOTOS) {
-    formMsg.textContent = `Please add at least ${MIN_PHOTOS} photos (${photos.length} added).`; formMsg.className = "err"; return;
+    formMsg.textContent = t("errPhotos", { min: MIN_PHOTOS, n: photos.length }); formMsg.className = "err"; return;
   }
   if (!overallStatus) {
-    formMsg.textContent = "Please select an overall equipment status."; formMsg.className = "err"; return;
+    formMsg.textContent = t("errStatus"); formMsg.className = "err"; return;
   }
   if (!document.getElementById("inspector").value.trim()) {
-    formMsg.textContent = "Please enter the inspector/operator name."; formMsg.className = "err"; return;
+    formMsg.textContent = t("errInspector"); formMsg.className = "err"; return;
   }
   if (POWER_AUTOMATE_URL.startsWith("PASTE_")) {
-    formMsg.textContent = "Form isn't connected to Power Automate yet (POWER_AUTOMATE_URL not set)."; formMsg.className = "err"; return;
+    formMsg.textContent = t("errNotConnected"); formMsg.className = "err"; return;
   }
 
   const payload = {
@@ -476,7 +605,7 @@ form.addEventListener("submit", async (e) => {
 
   submitBtn.disabled = true;
   overlay.className = "overlay show";
-  overlayText.textContent = "Uploading inspection…";
+  overlayText.textContent = t("uploading");
 
   try {
     const res = await fetch(POWER_AUTOMATE_URL, {
@@ -487,18 +616,19 @@ form.addEventListener("submit", async (e) => {
     if (!res.ok) throw new Error(`Server responded ${res.status}`);
 
     overlay.className = "overlay show success";
-    overlayText.textContent = "Inspection submitted. Thank you!";
+    overlayText.textContent = t("submitted");
     setTimeout(() => { window.location.reload(); }, 2500);
   } catch (err) {
     overlay.className = "overlay";
     submitBtn.disabled = false;
-    formMsg.textContent = "Submission failed — check your connection and try again.";
+    formMsg.textContent = t("failed");
     formMsg.className = "err";
     console.error(err);
   }
 });
 
 updatePhotoCount();
+applyLang();
 </script>
 </body>
 </html>
