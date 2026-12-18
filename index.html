@@ -76,7 +76,13 @@
     border-radius: 8px; border: 2px dashed var(--rust); background: #FFF4EC; color: var(--rust-dark);
     cursor: pointer; margin-bottom: 10px;
   }
-  #photoInput { display: none; }
+  #photoInput, .slot-input { display: none; }
+  .photo-slot { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .photo-slot .photo-btn { margin-bottom: 0; flex: 1; }
+  .photo-slot .photo-btn.done { border-style: solid; border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .photo-slot .slot-thumb { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; border: 1px solid var(--line); display: none; }
+  .photo-slot .slot-thumb.show { display: block; }
+  .photo-hint { font-size: 13px; margin: 0 0 10px; color: #555; }
   .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .thumb { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -167,7 +173,18 @@
     <section>
       <h2 data-i18n-html="secPhotos">Photos <span style="color:var(--rust-dark)">(required, 4–10)</span></h2>
       <div id="photoCount" class="photo-count need">0 of 4 minimum photos added</div>
-      <button type="button" class="photo-btn" id="addPhotoBtn" data-i18n="addPhoto">📷 Add Photo</button>
+      <p class="photo-hint" data-i18n="photoHint">Take the two required photos first, then add more.</p>
+      <div class="photo-slot">
+        <button type="button" class="photo-btn" id="slotBtn_vin" data-i18n="slotVin">📷 VIN / Serial / Data Plate (required)</button>
+        <img class="slot-thumb" id="slotThumb_vin" alt="">
+        <input type="file" class="slot-input" id="slotInput_vin" accept="image/*" capture="environment">
+      </div>
+      <div class="photo-slot">
+        <button type="button" class="photo-btn" id="slotBtn_overall" data-i18n="slotOverall">📷 Whole Unit, Front (required)</button>
+        <img class="slot-thumb" id="slotThumb_overall" alt="">
+        <input type="file" class="slot-input" id="slotInput_overall" accept="image/*" capture="environment">
+      </div>
+      <button type="button" class="photo-btn" id="addPhotoBtn" data-i18n="addPhoto">📷 Add More Photos</button>
       <input type="file" id="photoInput" accept="image/*" capture="environment" multiple>
       <div class="thumbs" id="thumbs"></div>
     </section>
@@ -251,7 +268,14 @@ const I18N = { en: {
  "workOrder": "Work Order # (optional)",
  "secChecklist": "Daily Checklist",
  "secPhotos": "Photos <span style=\"color:var(--rust-dark)\">(required, 4–10)</span>",
- "addPhoto": "📷 Add Photo",
+ "addPhoto": "📷 Add More Photos",
+ "photoHint": "Take the two required photos first, then add more.",
+ "slotVin": "📷 VIN / Serial / Data Plate (required)",
+ "slotOverall": "📷 Whole Unit, Front (required)",
+ "slotVinDone": "✓ VIN / Data Plate photo (tap to retake)",
+ "slotOverallDone": "✓ Whole Unit photo (tap to retake)",
+ "errSlotVin": "Please take a photo of the VIN, serial or data plate.",
+ "errSlotOverall": "Please take a photo of the whole unit.",
  "secNotes": "Notes / Defects",
  "notesPh": "Describe any defects, damage, or concerns…",
  "secStatus": "Overall Equipment Status",
@@ -293,7 +317,14 @@ const I18N = { en: {
  "workOrder": "Orden de trabajo # (opcional)",
  "secChecklist": "Lista de revisión diaria",
  "secPhotos": "Fotos <span style=\"color:var(--rust-dark)\">(obligatorias, 4–10)</span>",
- "addPhoto": "📷 Agregar foto",
+ "addPhoto": "📷 Agregar más fotos",
+ "photoHint": "Primero tome las dos fotos obligatorias, luego agregue más.",
+ "slotVin": "📷 VIN / Serie / Placa de datos (obligatoria)",
+ "slotOverall": "📷 Unidad completa, frente (obligatoria)",
+ "slotVinDone": "✓ Foto de VIN / placa de datos (toque para repetir)",
+ "slotOverallDone": "✓ Foto de unidad completa (toque para repetir)",
+ "errSlotVin": "Tome una foto del VIN, número de serie o placa de datos.",
+ "errSlotOverall": "Tome una foto de la unidad completa.",
  "secNotes": "Notas / Defectos",
  "notesPh": "Describa cualquier defecto, daño o problema…",
  "secStatus": "Estado general del equipo",
@@ -441,10 +472,67 @@ const photoInput = document.getElementById("photoInput");
 
 addPhotoBtn.addEventListener("click", () => photoInput.click());
 
+// Two required, labeled photos (added 2026-12-17) so every inspection leaves a
+// readable ID photo and an overall photo, both named with the Asset ID.
+var slotPhotos = { vin: null, overall: null };
+const SLOT_LABEL = { vin: "VIN-plate", overall: "overall" };
+["vin", "overall"].forEach(key => {
+  const btn = document.getElementById("slotBtn_" + key);
+  const input = document.getElementById("slotInput_" + key);
+  btn.addEventListener("click", () => input.click());
+  input.addEventListener("change", async (e) => {
+    const file = (e.target.files || [])[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      slotPhotos[key] = await resizeImage(file);
+    } catch (err) {
+      console.error("Photo processing failed", err);
+    }
+    updatePhotoCount();
+  });
+});
+
+function updateSlots() {
+  ["vin", "overall"].forEach(key => {
+    const btn = document.getElementById("slotBtn_" + key);
+    const img = document.getElementById("slotThumb_" + key);
+    const has = !!slotPhotos[key];
+    const base = key === "vin" ? "slotVin" : "slotOverall";
+    btn.textContent = t(has ? base + "Done" : base);
+    btn.classList.toggle("done", has);
+    img.classList.toggle("show", has);
+    if (has) img.src = slotPhotos[key].previewUrl; else img.removeAttribute("src");
+  });
+}
+
+function totalPhotos() {
+  const extra = (typeof slotPhotos !== "undefined" && slotPhotos) ? (slotPhotos.vin ? 1 : 0) + (slotPhotos.overall ? 1 : 0) : 0;
+  return photos.length + extra;
+}
+
+// File names carry Asset ID + date + label so a photo can be found by Asset ID anywhere.
+function safePart(v) { return String(v || "").trim().replace(/[^A-Za-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") || "UNKNOWN"; }
+function photoPayload() {
+  const id = safePart(asset.assetId);
+  const day = safePart(document.getElementById("date").value);
+  const now = new Date();
+  const hms = [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, "0")).join("");
+  const out = [];
+  ["vin", "overall"].forEach(key => {
+    const p = slotPhotos[key];
+    if (p) out.push({ name: `${id}_${day}_${SLOT_LABEL[key]}_${hms}.jpg`, contentType: p.contentType, base64: p.base64 });
+  });
+  photos.forEach((p, i) => {
+    out.push({ name: `${id}_${day}_photo-${i + 1}_${hms}.jpg`, contentType: p.contentType, base64: p.base64 });
+  });
+  return out;
+}
+
 photoInput.addEventListener("change", async (e) => {
   const files = Array.from(e.target.files || []);
   for (const file of files) {
-    if (photos.length >= MAX_PHOTOS) {
+    if (totalPhotos() >= MAX_PHOTOS) {
       alert(t("maxPhotos", { n: MAX_PHOTOS }));
       break;
     }
@@ -502,7 +590,8 @@ function addThumb(photo) {
 }
 
 function updatePhotoCount() {
-  const n = photos.length;
+  if (typeof slotPhotos !== "undefined" && slotPhotos) updateSlots();
+  const n = totalPhotos();
   photoCountEl.textContent = n < MIN_PHOTOS
     ? t("photosNeed", { n: n, min: MIN_PHOTOS })
     : t("photosOk", { n: n });
@@ -572,8 +661,14 @@ form.addEventListener("submit", async (e) => {
   if (ratingState.some(v => v === null)) {
     formMsg.textContent = t("errChecklist"); formMsg.className = "err"; return;
   }
-  if (photos.length < MIN_PHOTOS) {
-    formMsg.textContent = t("errPhotos", { min: MIN_PHOTOS, n: photos.length }); formMsg.className = "err"; return;
+  if (!slotPhotos.vin) {
+    formMsg.textContent = t("errSlotVin"); formMsg.className = "err"; return;
+  }
+  if (!slotPhotos.overall) {
+    formMsg.textContent = t("errSlotOverall"); formMsg.className = "err"; return;
+  }
+  if (totalPhotos() < MIN_PHOTOS) {
+    formMsg.textContent = t("errPhotos", { min: MIN_PHOTOS, n: totalPhotos() }); formMsg.className = "err"; return;
   }
   if (!overallStatus) {
     formMsg.textContent = t("errStatus"); formMsg.className = "err"; return;
@@ -600,7 +695,7 @@ form.addEventListener("submit", async (e) => {
     ratings: ratingState,
     notes: document.getElementById("notes").value.trim(),
     equipmentStatus: overallStatus,
-    photos: photos.map(p => ({ name: p.name, contentType: p.contentType, base64: p.base64 }))
+    photos: photoPayload()
   };
 
   submitBtn.disabled = true;
