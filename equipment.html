@@ -84,6 +84,11 @@
   .photo-slot .slot-thumb { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; border: 1px solid var(--line); display: none; }
   .photo-slot .slot-thumb.show { display: block; }
   .photo-hint { font-size: 13px; margin: 0 0 10px; color: #555; }
+  .meter-hint { font-size: 13px; margin: 0 0 6px; color: #555; }
+  label.meter-none { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 14px; margin: 8px 0 0; color: #444; }
+  label.meter-none input { width: 20px; height: 20px; margin: 0; flex: none; }
+  .meter-msg { font-size: 13px; font-weight: 700; color: var(--fail); margin-top: 6px; }
+  .meter-msg:empty { display: none; }
   .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .thumb { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -158,8 +163,13 @@
       <label for="projectYard_sel" data-i18n="projectYard">Project / Yard</label>
       <select id="projectYard_sel" style="width:100%;padding:12px;font-size:16px;border:1px solid #bbb;border-radius:8px;background:#fff;margin-bottom:6px;"></select>
       <input style="display:none" type="text" id="projectYard" data-i18n-ph="projectYardPh" placeholder="Type project / yard">
-      <label for="hoursMileage" data-i18n="hours">Hours / Odometer / Meter Reading</label>
-      <input type="text" id="hoursMileage" inputmode="numeric" data-i18n-ph="hoursPh" placeholder="e.g. 1,204 (leave blank if N/A)">
+      <div id="meterBox">
+        <label for="hoursMileage" id="meterLabel">Meter reading</label>
+        <p class="meter-hint" id="meterHint"></p>
+        <input type="text" id="hoursMileage" inputmode="decimal" autocomplete="off">
+        <div class="meter-msg" id="meterMsg"></div>
+        <label class="meter-none" id="meterBrokenRow"><input type="checkbox" id="meterBroken"> <span data-i18n="meterBroken">This unit's meter is broken or can't be read</span></label>
+      </div>
       <label for="inspector" data-i18n="inspector">Inspector / Operator Name</label>
       <input type="text" id="inspector" required data-i18n-ph="inspectorPh" placeholder="First and last name">
       <label for="workOrder" data-i18n="workOrder">Work Order # (optional)</label>
@@ -184,6 +194,11 @@
         <button type="button" class="photo-btn" id="slotBtn_overall" data-i18n="slotOverall">📷 Whole Unit, Front (required)</button>
         <img class="slot-thumb" id="slotThumb_overall" alt="">
         <input type="file" class="slot-input" id="slotInput_overall" accept="image/*" capture="environment">
+      </div>
+      <div class="photo-slot" id="slotRow_meter" style="display:none">
+        <button type="button" class="photo-btn" id="slotBtn_meter">📷 Meter photo (required)</button>
+        <img class="slot-thumb" id="slotThumb_meter" alt="">
+        <input type="file" class="slot-input" id="slotInput_meter" accept="image/*" capture="environment">
       </div>
       <button type="button" class="photo-btn" id="addPhotoBtn" data-i18n="addPhoto">📷 Add More Photos</button>
       <input type="file" id="photoInput" accept="image/*" capture="environment" multiple>
@@ -269,13 +284,30 @@ const I18N = { en: {
  "secChecklist": "Daily Checklist",
  "secPhotos": "Photos <span style=\"color:var(--rust-dark)\">(required, 4–10)</span>",
  "addPhoto": "📷 Add More Photos",
- "photoHint": "Take the two required photos first, then add more.",
+ "photoHint": "Take the required photos first, then add more.",
  "slotVin": "📷 VIN / Serial / Data Plate (required)",
  "slotOverall": "📷 Whole Unit, Front (required)",
  "slotVinDone": "✓ VIN / Data Plate photo (tap to retake)",
  "slotOverallDone": "✓ Whole Unit photo (tap to retake)",
  "errSlotVin": "Please take a photo of the VIN, serial or data plate.",
  "errSlotOverall": "Please take a photo of the whole unit.",
+ "meterHoursLabel": "Engine hours on {id}",
+ "meterHoursHint": "Read the hour meter on this unit, not a truck's odometer.",
+ "meterMilesLabel": "Odometer miles on {id}",
+ "meterMilesHint": "Read the odometer on this vehicle.",
+ "meterMaybeLabel": "Hour meter or odometer on {id} (if it has one)",
+ "meterMaybeHint": "Only this unit's own meter. Leave it blank if it has none.",
+ "meterPhHours": "e.g. 2108.5",
+ "meterPhMiles": "e.g. 48210",
+ "meterBroken": "This unit's meter is broken or can't be read",
+ "slotMeterHours": "📷 Hour meter on this unit (required)",
+ "slotMeterMiles": "📷 Odometer on this vehicle (required)",
+ "slotMeterMaybe": "📷 Photo of the meter you read (required)",
+ "slotMeterDone": "✓ Meter photo (tap to retake)",
+ "errMeterNeed": "Enter the meter reading, or tick the box if the meter is broken.",
+ "errMeterNum": "Type the reading as a number only, like 2108.5.",
+ "errMeterMiles": "{n} is too high for engine hours. That looks like miles. Read the hour meter on {id}.",
+ "errMeterPhoto": "Take a photo of the meter you read.",
  "secNotes": "Notes / Defects",
  "notesPh": "Describe any defects, damage, or concerns…",
  "secStatus": "Overall Equipment Status",
@@ -318,13 +350,30 @@ const I18N = { en: {
  "secChecklist": "Lista de revisión diaria",
  "secPhotos": "Fotos <span style=\"color:var(--rust-dark)\">(obligatorias, 4–10)</span>",
  "addPhoto": "📷 Agregar más fotos",
- "photoHint": "Primero tome las dos fotos obligatorias, luego agregue más.",
+ "photoHint": "Primero tome las fotos obligatorias, luego agregue más.",
  "slotVin": "📷 VIN / Serie / Placa de datos (obligatoria)",
  "slotOverall": "📷 Unidad completa, frente (obligatoria)",
  "slotVinDone": "✓ Foto de VIN / placa de datos (toque para repetir)",
  "slotOverallDone": "✓ Foto de unidad completa (toque para repetir)",
  "errSlotVin": "Tome una foto del VIN, número de serie o placa de datos.",
  "errSlotOverall": "Tome una foto de la unidad completa.",
+ "meterHoursLabel": "Horas de motor de {id}",
+ "meterHoursHint": "Lea el horómetro de esta unidad, no el odómetro de una camioneta.",
+ "meterMilesLabel": "Millas del odómetro de {id}",
+ "meterMilesHint": "Lea el odómetro de este vehículo.",
+ "meterMaybeLabel": "Horómetro u odómetro de {id} (si tiene)",
+ "meterMaybeHint": "Solo el medidor de esta unidad. Déjelo en blanco si no tiene.",
+ "meterPhHours": "ej. 2108.5",
+ "meterPhMiles": "ej. 48210",
+ "meterBroken": "El medidor de esta unidad está dañado o no se puede leer",
+ "slotMeterHours": "📷 Horómetro de esta unidad (obligatoria)",
+ "slotMeterMiles": "📷 Odómetro de este vehículo (obligatoria)",
+ "slotMeterMaybe": "📷 Foto del medidor que leyó (obligatoria)",
+ "slotMeterDone": "✓ Foto del medidor (toque para repetir)",
+ "errMeterNeed": "Escriba la lectura del medidor, o marque la casilla si está dañado.",
+ "errMeterNum": "Escriba la lectura solo con números, como 2108.5.",
+ "errMeterMiles": "{n} es demasiado alto para horas de motor. Parecen millas. Lea el horómetro de {id}.",
+ "errMeterPhoto": "Tome una foto del medidor que leyó.",
  "secNotes": "Notas / Defectos",
  "notesPh": "Describa cualquier defecto, daño o problema…",
  "secStatus": "Estado general del equipo",
@@ -375,6 +424,7 @@ function applyLang() {
   if (typeof updatePhotoCount === "function" && typeof photos !== "undefined") updatePhotoCount();
   if (typeof buildProjectSelects === "function" && typeof PROJECT_LIST !== "undefined") buildProjectSelects();
   setAssetSub();
+  setMeterUI();
 }
 function setAssetSub() {
   document.getElementById("assetSub").textContent = asset.vin ? `${t("vinLabel")}: ${asset.vin}` : "";
@@ -438,6 +488,60 @@ fetch('./category-links.json')
   })
   .catch(() => { /* fail silently — form still works without the button */ });
 
+// ===== Meter reading (added 2026-12-21) =====
+// Asks for the right meter for this unit: engine hours for powered equipment,
+// odometer miles for vehicles, nothing for trailers and other units with no meter.
+// A reading needs a photo of that meter, and hours over 30,000 are refused
+// (that number is a truck's miles, not this unit's hours).
+const METER_DEFAULT = "maybe";
+const MAX_HOURS = 30000;
+const CATEGORY_METER = {
+  "directional-drill": "hours", "excavator": "hours", "vacuum-excavator": "hours", "skid-steer": "hours", "forklift": "hours", "trencher": "hours",
+  "trailer": "none", "camper": "none", "locator": "none", "small-equipment-attachment": "none", "sheet-piles": "none", "rammer": "none", "vibratory-hammer": "none"
+};
+let meterKind = METER_DEFAULT;
+fetch("./meter-kinds.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(map => map[asset.assetId] || fetch("./category-links.json").then(r => r.json()).then(c => CATEGORY_METER[c[asset.assetId]] || (c[asset.assetId] ? "maybe" : "")))
+  .catch(() => "")
+  .then(kind => { if (kind) meterKind = kind; setMeterUI(); });
+
+const meterInput = document.getElementById("hoursMileage");
+const meterBroken = document.getElementById("meterBroken");
+function meterCap() { return meterKind === "hours" ? "Hours" : meterKind === "miles" ? "Miles" : "Maybe"; }
+function meterUsed() { return meterKind !== "none" && !meterBroken.checked; }
+// Number only: commas, spaces and a trailing unit word are dropped.
+function meterValue() {
+  if (!meterUsed()) return "";
+  const v = meterInput.value.trim().replace(/[,\s]/g, "").replace(/(hrs?|hours?|mi|miles?)\.?$/i, "");
+  return /^\d{1,7}(\.\d{1,2})?$/.test(v) ? v : (v ? null : "");
+}
+function meterNeedsPhoto() { return meterUsed() && (meterKind !== "maybe" || meterInput.value.trim() !== ""); }
+// Returns the error text for the reading, or "". "submit" also asks for a missing reading.
+function meterError(submit) {
+  if (!meterUsed()) return "";
+  const v = meterValue();
+  if (v === null) return t("errMeterNum");
+  if (v === "") return submit && meterKind !== "maybe" ? t("errMeterNeed") : "";
+  if (meterKind !== "miles" && Number(v) > MAX_HOURS) return t("errMeterMiles", { n: Number(v).toLocaleString("en-US"), id: asset.assetId });
+  return "";
+}
+function setMeterUI() {
+  if (!meterInput) return;
+  const cap = meterCap(), none = meterKind === "none";
+  document.getElementById("meterBox").style.display = none ? "none" : "";
+  if (none) { meterInput.value = ""; meterBroken.checked = false; }
+  document.getElementById("meterLabel").textContent = t("meter" + cap + "Label", { id: asset.assetId });
+  document.getElementById("meterHint").textContent = t("meter" + cap + "Hint");
+  meterInput.placeholder = t(meterKind === "miles" ? "meterPhMiles" : "meterPhHours");
+  meterInput.disabled = meterBroken.checked;
+  document.getElementById("meterBrokenRow").style.display = meterKind === "maybe" ? "none" : "";
+  document.getElementById("meterMsg").textContent = meterError(false);
+  if (typeof updatePhotoCount === "function" && typeof photos !== "undefined") updatePhotoCount();
+}
+meterInput.addEventListener("input", setMeterUI);
+meterBroken.addEventListener("change", () => { if (meterBroken.checked) meterInput.value = ""; setMeterUI(); });
+
 // ===== Build rating checklist =====
 const ratingList = document.getElementById("ratingList");
 const ratingState = new Array(RATING_ITEMS.length).fill(null);
@@ -482,9 +586,9 @@ addPhotoBtn.addEventListener("click", () => photoInput.click());
 
 // Two required, labeled photos (added 2026-12-17) so every inspection leaves a
 // readable ID photo and an overall photo, both named with the Asset ID.
-var slotPhotos = { vin: null, overall: null };
+var slotPhotos = { vin: null, overall: null, meter: null };
 const SLOT_LABEL = { vin: "VIN-plate", overall: "overall" };
-["vin", "overall"].forEach(key => {
+["vin", "overall", "meter"].forEach(key => {
   const btn = document.getElementById("slotBtn_" + key);
   const input = document.getElementById("slotInput_" + key);
   btn.addEventListener("click", () => input.click());
@@ -502,12 +606,15 @@ const SLOT_LABEL = { vin: "VIN-plate", overall: "overall" };
 });
 
 function updateSlots() {
-  ["vin", "overall"].forEach(key => {
+  // The meter photo shows only when this unit's meter is being read.
+  if (!meterNeedsPhoto() && !(meterUsed() && slotPhotos.meter)) slotPhotos.meter = null;
+  document.getElementById("slotRow_meter").style.display = meterNeedsPhoto() || slotPhotos.meter ? "" : "none";
+  ["vin", "overall", "meter"].forEach(key => {
     const btn = document.getElementById("slotBtn_" + key);
     const img = document.getElementById("slotThumb_" + key);
     const has = !!slotPhotos[key];
-    const base = key === "vin" ? "slotVin" : "slotOverall";
-    btn.textContent = t(has ? base + "Done" : base);
+    const base = key === "vin" ? "slotVin" : key === "overall" ? "slotOverall" : "slotMeter" + meterCap();
+    btn.textContent = t(has ? (key === "meter" ? "slotMeterDone" : base + "Done") : base);
     btn.classList.toggle("done", has);
     img.classList.toggle("show", has);
     if (has) img.src = slotPhotos[key].previewUrl; else img.removeAttribute("src");
@@ -515,7 +622,7 @@ function updateSlots() {
 }
 
 function totalPhotos() {
-  const extra = (typeof slotPhotos !== "undefined" && slotPhotos) ? (slotPhotos.vin ? 1 : 0) + (slotPhotos.overall ? 1 : 0) : 0;
+  const extra = (typeof slotPhotos !== "undefined" && slotPhotos) ? (slotPhotos.vin ? 1 : 0) + (slotPhotos.overall ? 1 : 0) + (slotPhotos.meter ? 1 : 0) : 0;
   return photos.length + extra;
 }
 
@@ -527,9 +634,10 @@ function photoPayload() {
   const now = new Date();
   const hms = [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, "0")).join("");
   const out = [];
-  ["vin", "overall"].forEach(key => {
+  ["vin", "overall", "meter"].forEach(key => {
     const p = slotPhotos[key];
-    if (p) out.push({ name: `${id}_${day}_${SLOT_LABEL[key]}_${hms}.jpg`, contentType: p.contentType, base64: p.base64 });
+    const label = key === "meter" ? (meterKind === "hours" ? "hour-meter" : meterKind === "miles" ? "odometer" : "meter") : SLOT_LABEL[key];
+    if (p) out.push({ name: `${id}_${day}_${label}_${hms}.jpg`, contentType: p.contentType, base64: p.base64 });
   });
   photos.forEach((p, i) => {
     out.push({ name: `${id}_${day}_photo-${i + 1}_${hms}.jpg`, contentType: p.contentType, base64: p.base64 });
@@ -675,6 +783,13 @@ form.addEventListener("submit", async (e) => {
   if (!slotPhotos.overall) {
     formMsg.textContent = t("errSlotOverall"); formMsg.className = "err"; return;
   }
+  const meterErr = meterError(true);
+  if (meterErr) {
+    formMsg.textContent = meterErr; formMsg.className = "err"; meterInput.focus(); return;
+  }
+  if (meterNeedsPhoto() && !slotPhotos.meter) {
+    formMsg.textContent = t("errMeterPhoto"); formMsg.className = "err"; return;
+  }
   if (totalPhotos() < MIN_PHOTOS) {
     formMsg.textContent = t("errPhotos", { min: MIN_PHOTOS, n: totalPhotos() }); formMsg.className = "err"; return;
   }
@@ -696,12 +811,12 @@ form.addEventListener("submit", async (e) => {
     vin: asset.vin,
     date: document.getElementById("date").value,
     projectYard: document.getElementById("projectYard").value.trim(),
-    hoursMileage: document.getElementById("hoursMileage").value.trim(),
+    hoursMileage: meterValue(),
     inspector: document.getElementById("inspector").value.trim(),
     workOrder: document.getElementById("workOrder").value.trim(),
     ratingItems: RATING_ITEMS,
     ratings: ratingState,
-    notes: document.getElementById("notes").value.trim(),
+    notes: ((meterKind !== "none" && meterBroken.checked ? "Meter broken or can't be read. " : "") + document.getElementById("notes").value.trim()).trim(),
     equipmentStatus: overallStatus,
     photos: photoPayload()
   };
